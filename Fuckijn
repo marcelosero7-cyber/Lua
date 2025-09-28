@@ -1,0 +1,777 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+if LocalPlayer.PlayerGui:FindFirstChild("AlgolHubGUI") then
+    LocalPlayer.PlayerGui.AlgolHubGUI:Destroy()
+end
+
+_G.AlgolHub = _G.AlgolHub or {}
+_G.AlgolHub.GUI = {}
+_G.AlgolHub.CurrentCategory = "Main"
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "AlgolHubGUI"
+ScreenGui.Parent = LocalPlayer.PlayerGui
+ScreenGui.ResetOnSpawn = false
+
+local function createCorner(parent, radius)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius or 8)
+    corner.Parent = parent
+    return corner
+end
+
+local function createStroke(parent, color, thickness)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = color or Color3.fromRGB(100, 50, 200)
+    stroke.Thickness = thickness or 2
+    stroke.Parent = parent
+    return stroke
+end
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 500, 0, 350)
+MainFrame.Position = UDim2.new(0.5, -250, 0.5, -175)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Parent = ScreenGui
+
+createCorner(MainFrame, 15)
+
+local Gradient = Instance.new("UIGradient", MainFrame)
+Gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 0, 50)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(60, 0, 100)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 0, 50))
+}
+Gradient.Rotation = 45
+
+local gradientTween = TweenService:Create(Gradient, TweenInfo.new(3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {Rotation = 405})
+gradientTween:Play()
+
+local BorderFrame = Instance.new("Frame", MainFrame)
+BorderFrame.Size = UDim2.new(1, 4, 1, 4)
+BorderFrame.Position = UDim2.new(0, -2, 0, -2)
+BorderFrame.BackgroundTransparency = 0.3
+BorderFrame.ZIndex = MainFrame.ZIndex - 1
+
+local BorderGradient = Instance.new("UIGradient", BorderFrame)
+BorderGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 128)),
+    ColorSequenceKeypoint.new(0.33, Color3.fromRGB(128, 0, 255)),
+    ColorSequenceKeypoint.new(0.66, Color3.fromRGB(0, 128, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 128))
+}
+
+createCorner(BorderFrame, 17)
+
+local borderTween = TweenService:Create(BorderGradient, TweenInfo.new(2, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, false), {Rotation = 360})
+borderTween:Play()
+
+local function createParticle()
+    local particle = Instance.new("Frame", MainFrame)
+    particle.Size = UDim2.new(0, 2, 0, 2)
+    particle.Position = UDim2.new(math.random(), 0, math.random(), 0)
+    particle.BackgroundColor3 = Color3.fromRGB(255, math.random(100, 255), 255)
+    particle.BorderSizePixel = 0
+    particle.ZIndex = 1
+
+    local particleCorner = Instance.new("UICorner", particle)
+    particleCorner.CornerRadius = UDim.new(0, 1)
+
+    local moveTween = TweenService:Create(particle, TweenInfo.new(3), {
+        Position = UDim2.new(math.random(), 0, 1.2, 0),
+        BackgroundTransparency = 1
+    })
+    moveTween:Play()
+
+    moveTween.Completed:Connect(function()
+        particle:Destroy()
+    end)
+end
+
+task.spawn(function()
+    while MainFrame.Parent do
+        createParticle()
+        wait(0.5)
+    end
+end)
+
+local Header = Instance.new("Frame")
+Header.Name = "Header"
+Header.Size = UDim2.new(1, 0, 0, 40)
+Header.Position = UDim2.new(0, 0, 0, 0)
+Header.BackgroundTransparency = 1
+Header.BorderSizePixel = 0
+Header.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Size = UDim2.new(0, 200, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "ALGOL HUB"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 20
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+local titleGradient = Instance.new("UIGradient", Title)
+titleGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 128)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 128, 0))
+}
+
+local titleTween = TweenService:Create(titleGradient, TweenInfo.new(1.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, false), {Rotation = 360})
+titleTween:Play()
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -35, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+CloseBtn.BorderSizePixel = 0
+CloseBtn.Text = "×"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 20
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Parent = Header
+
+createCorner(CloseBtn, 6)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+local Sidebar = Instance.new("Frame")
+Sidebar.Name = "Sidebar"
+Sidebar.Size = UDim2.new(0, 110, 1, -40)
+Sidebar.Position = UDim2.new(0, 0, 0, 40)
+Sidebar.BackgroundTransparency = 1
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = MainFrame
+
+local ContentFrame = Instance.new("Frame")
+ContentFrame.Name = "ContentFrame"
+ContentFrame.Size = UDim2.new(1, -110, 1, -40)
+ContentFrame.Position = UDim2.new(0, 110, 0, 40)
+ContentFrame.BackgroundTransparency = 1
+ContentFrame.BorderSizePixel = 0
+ContentFrame.Parent = MainFrame
+
+local Categories = {
+    {name = "Main"},
+    {name = "Local"},
+    {name = "Shop"},
+    {name = "Settings"}
+}
+
+local CategoryButtons = {}
+
+for i, category in ipairs(Categories) do
+    local btn = Instance.new("TextButton")
+    btn.Name = category.name .. "Btn"
+    btn.Size = UDim2.new(1, -10, 0, 35)
+    btn.Position = UDim2.new(0, 5, 0, 5 + (i-1) * 40)
+    btn.BackgroundColor3 = Color3.fromRGB(60, 0, 120)
+    btn.BorderSizePixel = 0
+    btn.Text = category.icon .. " " .. category.name
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 12
+    btn.Font = Enum.Font.GothamBold
+    btn.Parent = Sidebar
+    
+    createCorner(btn, 8)
+    
+    local btnGradient = Instance.new("UIGradient", btn)
+    btnGradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(60, 0, 120)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 0, 80))
+    }
+    btnGradient.Rotation = 90
+    
+    CategoryButtons[category.name] = btn
+    
+    btn.MouseButton1Click:Connect(function()
+        _G.AlgolHub.GUI.SwitchCategory(category.name)
+    end)
+end
+
+local Pages = {}
+
+function _G.AlgolHub.GUI.SwitchCategory(categoryName)
+    _G.AlgolHub.CurrentCategory = categoryName
+    
+    for _, btn in pairs(CategoryButtons) do
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(60, 0, 120)}):Play()
+    end
+    
+    TweenService:Create(CategoryButtons[categoryName], TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(100, 50, 150)}):Play()
+    
+    for _, page in pairs(Pages) do
+        page.Visible = false
+    end
+    
+    if Pages[categoryName] then
+        Pages[categoryName].Visible = true
+    end
+end
+
+function _G.AlgolHub.GUI.CreatePage(categoryName)
+    local page = Instance.new("ScrollingFrame")
+    page.Name = categoryName .. "Page"
+    page.Size = UDim2.new(1, -20, 1, -20)
+    page.Position = UDim2.new(0, 10, 0, 10)
+    page.BackgroundTransparency = 1
+    page.BorderSizePixel = 0
+    page.ScrollBarThickness = 4
+    page.ScrollBarImageColor3 = Color3.fromRGB(100, 50, 200)
+    page.CanvasSize = UDim2.new(0, 0, 0, 0)
+    page.Parent = ContentFrame
+    page.Visible = false
+    
+    local layout = Instance.new("UIListLayout")
+    layout.FillDirection = Enum.FillDirection.Vertical
+    layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    layout.VerticalAlignment = Enum.VerticalAlignment.Top
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Padding = UDim.new(0, 8)
+    layout.Parent = page
+    
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        page.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 20)
+    end)
+    
+    Pages[categoryName] = page
+    return page
+end
+
+function _G.AlgolHub.GUI.CreateSection(parent, text)
+    local section = Instance.new("Frame")
+    section.Size = UDim2.new(1, -20, 0, 25)
+    section.BackgroundColor3 = Color3.fromRGB(40, 30, 70)
+    section.BorderSizePixel = 0
+    section.Parent = parent
+    
+    createCorner(section, 6)
+    
+    local sectionGradient = Instance.new("UIGradient", section)
+    sectionGradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(60, 35, 90)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 25, 60))
+    }
+    sectionGradient.Rotation = 45
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -15, 1, 0)
+    label.Position = UDim2.new(0, 15, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = "📁 " .. text
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextSize = 14
+    label.Font = Enum.Font.GothamBold
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = section
+    
+    return section
+end
+
+function _G.AlgolHub.GUI.CreateButton(parent, text, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -20, 0, 35)
+    button.BackgroundColor3 = Color3.fromRGB(40, 0, 80)
+    button.BorderSizePixel = 0
+    button.Text = text
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.TextSize = 13
+    button.Font = Enum.Font.GothamBold
+    button.Parent = parent
+    
+    createCorner(button, 8)
+    
+    local btnGradient = Instance.new("UIGradient", button)
+    btnGradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(60, 0, 120)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 0, 80))
+    }
+    btnGradient.Rotation = 90
+    
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {Size = UDim2.new(1, -15, 0, 37)}):Play()
+    end)
+    
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {Size = UDim2.new(1, -20, 0, 35)}):Play()
+    end)
+    
+    if callback then
+        button.MouseButton1Click:Connect(callback)
+    end
+    
+    return button
+end
+
+function _G.AlgolHub.GUI.CreateToggle(parent, text, defaultState, callback)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, -20, 0, 35)
+    frame.BackgroundColor3 = Color3.fromRGB(30, 20, 50)
+    frame.BorderSizePixel = 0
+    frame.Parent = parent
+    
+    createCorner(frame, 6)
+    createStroke(frame, Color3.fromRGB(70, 50, 100), 1)
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -50, 1, 0)
+    label.Position = UDim2.new(0, 10, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextSize = 13
+    label.Font = Enum.Font.Gotham
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = frame
+    
+    local toggle = Instance.new("TextButton")
+    toggle.Size = UDim2.new(0, 35, 0, 20)
+    toggle.Position = UDim2.new(1, -40, 0.5, -10)
+    toggle.BackgroundColor3 = defaultState and Color3.fromRGB(50, 180, 50) or Color3.fromRGB(180, 50, 50)
+    toggle.BorderSizePixel = 0
+    toggle.Text = defaultState and "ON" or "OFF"
+    toggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    toggle.TextSize = 10
+    toggle.Font = Enum.Font.GothamBold
+    toggle.Parent = frame
+    
+    createCorner(toggle, 10)
+    
+    local isEnabled = defaultState
+    
+    toggle.MouseButton1Click:Connect(function()
+        isEnabled = not isEnabled
+        toggle.Text = isEnabled and "ON" or "OFF"
+        TweenService:Create(toggle, TweenInfo.new(0.2), {
+            BackgroundColor3 = isEnabled and Color3.fromRGB(50, 180, 50) or Color3.fromRGB(180, 50, 50)
+        }):Play()
+        
+        if callback then
+            callback(isEnabled)
+        end
+    end)
+    
+    return frame, toggle
+end
+
+function _G.AlgolHub.GUI.CreateSlider(parent, text, min, max, default, callback)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, -20, 0, 50)
+    frame.BackgroundColor3 = Color3.fromRGB(30, 20, 50)
+    frame.BorderSizePixel = 0
+    frame.Parent = parent
+    
+    createCorner(frame, 6)
+    createStroke(frame, Color3.fromRGB(70, 50, 100), 1)
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -20, 0, 20)
+    label.Position = UDim2.new(0, 10, 0, 5)
+    label.BackgroundTransparency = 1
+    label.Text = text .. ": " .. default
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextSize = 12
+    label.Font = Enum.Font.Gotham
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = frame
+    
+    local sliderBg = Instance.new("Frame")
+    sliderBg.Size = UDim2.new(1, -40, 0, 6)
+    sliderBg.Position = UDim2.new(0, 20, 1, -20)
+    sliderBg.BackgroundColor3 = Color3.fromRGB(60, 50, 80)
+    sliderBg.BorderSizePixel = 0
+    sliderBg.Parent = frame
+    
+    createCorner(sliderBg, 3)
+    
+    local sliderFill = Instance.new("Frame")
+    sliderFill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
+    sliderFill.Position = UDim2.new(0, 0, 0, 0)
+    sliderFill.BackgroundColor3 = Color3.fromRGB(100, 60, 200)
+    sliderFill.BorderSizePixel = 0
+    sliderFill.Parent = sliderBg
+    
+    createCorner(sliderFill, 3)
+    
+    local fillGradient = Instance.new("UIGradient", sliderFill)
+    fillGradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 80, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(100, 60, 200))
+    }
+    
+    local sliderButton = Instance.new("TextButton")
+    sliderButton.Size = UDim2.new(0, 16, 0, 16)
+    sliderButton.Position = UDim2.new((default - min) / (max - min), -8, 0.5, -8)
+    sliderButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    sliderButton.BorderSizePixel = 0
+    sliderButton.Text = ""
+    sliderButton.Parent = sliderBg
+    
+    createCorner(sliderButton, 8)
+    createStroke(sliderButton, Color3.fromRGB(100, 60, 200), 2)
+    
+    local dragging = false
+    local currentValue = default
+    
+    local function updateSlider(input)
+        local relativeX = input.Position.X - sliderBg.AbsolutePosition.X
+        local percentage = math.clamp(relativeX / sliderBg.AbsoluteSize.X, 0, 1)
+        
+        currentValue = math.floor(min + (max - min) * percentage)
+        label.Text = text .. ": " .. currentValue
+        
+        TweenService:Create(sliderFill, TweenInfo.new(0.1), {Size = UDim2.new(percentage, 0, 1, 0)}):Play()
+        TweenService:Create(sliderButton, TweenInfo.new(0.1), {Position = UDim2.new(percentage, -8, 0.5, -8)}):Play()
+        
+        if callback then
+            callback(currentValue)
+        end
+    end
+    
+    sliderButton.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+        end
+    end)
+    
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+    
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            updateSlider(input)
+        end
+    end)
+    
+    return frame, currentValue
+end
+
+function _G.AlgolHub.GUI.CreateDropdown(parent, text, items, callback)
+    local dropdown = Instance.new("Frame")
+    dropdown.Size = UDim2.new(1, -20, 0, 35)
+    dropdown.BackgroundColor3 = Color3.fromRGB(40, 30, 70)
+    dropdown.BorderSizePixel = 0
+    dropdown.Parent = parent
+    
+    createCorner(dropdown, 8)
+    createStroke(dropdown, Color3.fromRGB(100, 60, 150), 1)
+    
+    local header = Instance.new("TextButton")
+    header.Size = UDim2.new(1, 0, 0, 35)
+    header.Position = UDim2.new(0, 0, 0, 0)
+    header.BackgroundTransparency = 1
+    header.Text = "📦 " .. text .. " ▼"
+    header.TextColor3 = Color3.fromRGB(255, 255, 255)
+    header.TextSize = 12
+    header.Font = Enum.Font.GothamBold
+    header.TextXAlignment = Enum.TextXAlignment.Left
+    header.Parent = dropdown
+    
+    local headerPadding = Instance.new("UIPadding")
+    headerPadding.PaddingLeft = UDim.new(0, 10)
+    headerPadding.Parent = header
+    
+    local itemsFrame = Instance.new("Frame")
+    itemsFrame.Size = UDim2.new(1, 0, 0, 0)
+    itemsFrame.Position = UDim2.new(0, 0, 0, 35)
+    itemsFrame.BackgroundTransparency = 1
+    itemsFrame.Parent = dropdown
+    itemsFrame.ClipsDescendants = true
+    
+    local itemsLayout = Instance.new("UIListLayout")
+    itemsLayout.FillDirection = Enum.FillDirection.Vertical
+    itemsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+    itemsLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+    itemsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    itemsLayout.Padding = UDim.new(0, 2)
+    itemsLayout.Parent = itemsFrame
+    
+    local isExpanded = false
+    
+    for _, itemName in pairs(items) do
+        local itemFrame = Instance.new("Frame")
+        itemFrame.Size = UDim2.new(1, -10, 0, 30)
+        itemFrame.BackgroundColor3 = Color3.fromRGB(25, 20, 40)
+        itemFrame.BorderSizePixel = 0
+        itemFrame.Parent = itemsFrame
+        
+        createCorner(itemFrame, 6)
+        
+        local itemLabel = Instance.new("TextLabel")
+        itemLabel.Size = UDim2.new(1, -40, 1, 0)
+        itemLabel.Position = UDim2.new(0, 10, 0, 0)
+        itemLabel.BackgroundTransparency = 1
+        itemLabel.Text = itemName
+        itemLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
+        itemLabel.TextSize = 11
+        itemLabel.Font = Enum.Font.Gotham
+        itemLabel.TextXAlignment = Enum.TextXAlignment.Left
+        itemLabel.Parent = itemFrame
+        
+        local itemToggle = Instance.new("TextButton")
+        itemToggle.Size = UDim2.new(0, 25, 0, 15)
+        itemToggle.Position = UDim2.new(1, -30, 0.5, -7.5)
+        itemToggle.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+        itemToggle.BorderSizePixel = 0
+        itemToggle.Text = "OFF"
+        itemToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+        itemToggle.TextSize = 8
+        itemToggle.Font = Enum.Font.GothamBold
+        itemToggle.Parent = itemFrame
+        
+        createCorner(itemToggle, 7)
+        
+        local itemEnabled = false
+        
+        itemToggle.MouseButton1Click:Connect(function()
+            itemEnabled = not itemEnabled
+            itemToggle.Text = itemEnabled and "ON" or "OFF"
+            TweenService:Create(itemToggle, TweenInfo.new(0.2), {
+                BackgroundColor3 = itemEnabled and Color3.fromRGB(50, 180, 50) or Color3.fromRGB(180, 50, 50)
+            }):Play()
+            
+            if callback then
+                callback(itemName, itemEnabled)
+            end
+        end)
+    end
+    
+    header.MouseButton1Click:Connect(function()
+        isExpanded = not isExpanded
+        local targetSize = isExpanded and UDim2.new(1, 0, 0, #items * 32) or UDim2.new(1, 0, 0, 0)
+        local targetDropdownSize = isExpanded and UDim2.new(1, -20, 0, 35 + #items * 32) or UDim2.new(1, -20, 0, 35)
+        
+        header.Text = " " .. text .. (isExpanded and " ▲" or " ▼")
+        
+        TweenService:Create(itemsFrame, TweenInfo.new(0.3), {Size = targetSize}):Play()
+        TweenService:Create(dropdown, TweenInfo.new(0.3), {Size = targetDropdownSize}):Play()
+    end)
+    
+    return dropdown
+end
+
+local MainPage = _G.AlgolHub.GUI.CreatePage("Main")
+local LocalPage = _G.AlgolHub.GUI.CreatePage("Local")
+local ShopPage = _G.AlgolHub.GUI.CreatePage("Shop")
+local SettingsPage = _G.AlgolHub.GUI.CreatePage("Settings")
+
+_G.AlgolHub.GUI.CreateSection(MainPage, "Combat")
+_G.AlgolHub.GUI.CreateToggle(MainPage, "Auto Attack", false, function(state)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.AutoAttack = state
+    print("Auto Attack:", state)
+end)
+
+_G.AlgolHub.GUI.CreateSection(LocalPage, "Movement")
+_G.AlgolHub.GUI.CreateSlider(LocalPage, "Speed", 16, 100, 16, function(value)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.Speed = value
+    print("Speed:", value)
+end)
+_G.AlgolHub.GUI.CreateToggle(LocalPage, "Noclip", false, function(state)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.Noclip = state
+    print("Noclip:", state)
+end)
+_G.AlgolHub.GUI.CreateToggle(LocalPage, "Infinite Jump", false, function(state)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.InfJump = state
+    print("Infinite Jump:", state)
+end)
+
+_G.AlgolHub.GUI.CreateSection(ShopPage, "Auto Buy")
+_G.AlgolHub.GUI.CreateToggle(ShopPage, "Enable Auto Buy", false, function(state)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.AutoBuy = state
+    print("Auto Buy:", state)
+end)
+
+local gearItems = {"Water Bucket", "Frost Grenade", "Banana Gun", "Frost Blower", "Carrot Launcher"}
+_G.AlgolHub.GUI.CreateDropdown(ShopPage, "Gear Shop", gearItems, function(itemName, enabled)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.GearShop = _G.AlgolHub.Options.GearShop or {}
+    _G.AlgolHub.Options.GearShop[itemName] = enabled
+    print("Gear Shop - " .. itemName .. ":", enabled)
+end)
+
+local seedItems = {
+    "Cactus Seed", "Strawberry Seed", "Pumpkin Seed", "Sunflower Seed", 
+    "Dragon Fruit Seed", "Eggplant Seed", "Watermelon Seed", "Grape Seed",
+    "Cocotank Seed", "Carnivorous Plant Seed", "Mr Carrot Seed", 
+    "Tomatrio Seed", "Shroombino Seed"
+}
+_G.AlgolHub.GUI.CreateDropdown(ShopPage, "Seed Shop", seedItems, function(itemName, enabled)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.SeedShop = _G.AlgolHub.Options.SeedShop or {}
+    _G.AlgolHub.Options.SeedShop[itemName] = enabled
+    print("Seed Shop - " .. itemName .. ":", enabled)
+end)
+
+_G.AlgolHub.GUI.CreateSection(SettingsPage, "Codes")
+_G.AlgolHub.GUI.CreateButton(SettingsPage, "Redeem All Codes", function()
+    print(" Redeeming all codes...")
+    if _G.AlgolHub.Options and _G.AlgolHub.Options.RedeemCodes then
+        _G.AlgolHub.Options.RedeemCodes()
+    end
+end)
+
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+Header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        
+        local connection
+        connection = input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+                connection:Disconnect()
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(
+            startPos.X.Scale, 
+            startPos.X.Offset + delta.X, 
+            startPos.Y.Scale, 
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+_G.AlgolHub.GUI.SwitchCategory("Main")
+
+print("algol")ge("Settings")
+
+_G.AlgolHub.GUI.CreateSection(MainPage, "Combat")
+_G.AlgolHub.GUI.CreateToggle(MainPage, "Auto Attack", false, function(state)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.AutoAttack = state
+    print("Auto Attack:", state)
+end)
+
+_G.AlgolHub.GUI.CreateSection(LocalPage, "Movement")
+_G.AlgolHub.GUI.CreateSlider(LocalPage, "Speed", 16, 100, 16, function(value)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.Speed = value
+    print("Speed:", value)
+end)
+_G.AlgolHub.GUI.CreateToggle(LocalPage, "Noclip", false, function(state)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.Noclip = state
+    print("Noclip:", state)
+end)
+_G.AlgolHub.GUI.CreateToggle(LocalPage, "Infinite Jump", false, function(state)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.InfJump = state
+    print("Infinite Jump:", state)
+end)
+
+_G.AlgolHub.GUI.CreateSection(ShopPage, "Auto Buy")
+_G.AlgolHub.GUI.CreateToggle(ShopPage, "Enable Auto Buy", false, function(state)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.AutoBuy = state
+    print("Auto Buy:", state)
+end)
+
+local gearItems = {"Water Bucket", "Frost Grenade", "Banana Gun", "Frost Blower", "Carrot Launcher"}
+_G.AlgolHub.GUI.CreateDropdown(ShopPage, "Gear Shop", gearItems, function(itemName, enabled)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.GearShop = _G.AlgolHub.Options.GearShop or {}
+    _G.AlgolHub.Options.GearShop[itemName] = enabled
+    print("Gear Shop - " .. itemName .. ":", enabled)
+end)
+
+local seedItems = {
+    "Cactus Seed", "Strawberry Seed", "Pumpkin Seed", "Sunflower Seed", 
+    "Dragon Fruit Seed", "Eggplant Seed", "Watermelon Seed", "Grape Seed",
+    "Cocotank Seed", "Carnivorous Plant Seed", "Mr Carrot Seed", 
+    "Tomatrio Seed", "Shroombino Seed"
+}
+_G.AlgolHub.GUI.CreateDropdown(ShopPage, "Seed Shop", seedItems, function(itemName, enabled)
+    _G.AlgolHub.Options = _G.AlgolHub.Options or {}
+    _G.AlgolHub.Options.SeedShop = _G.AlgolHub.Options.SeedShop or {}
+    _G.AlgolHub.Options.SeedShop[itemName] = enabled
+    print("Seed Shop - " .. itemName .. ":", enabled)
+end)
+
+_G.AlgolHub.GUI.CreateSection(SettingsPage, "Codes")
+_G.AlgolHub.GUI.CreateButton(SettingsPage, "Redeem All Codes", function()
+    print(" Redeeming all codes...")
+    if _G.AlgolHub.Options and _G.AlgolHub.Options.RedeemCodes then
+        _G.AlgolHub.Options.RedeemCodes()
+    end
+end)
+
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+Header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        
+        local connection
+        connection = input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+                connection:Disconnect()
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(
+            startPos.X.Scale, 
+            startPos.X.Offset + delta.X, 
+            startPos.Y.Scale, 
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+_G.AlgolHub.GUI.SwitchCategory("Main")
+
+print("doneeee")
